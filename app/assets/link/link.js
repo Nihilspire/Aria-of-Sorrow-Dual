@@ -330,9 +330,9 @@
   }
 
   // ------------------------------------------------------------------ QUEST: the bosses and the souls that open the way, in the order the game leads to them
-  // b: a boss, by its row; i: a soul that stands in a room, by its flag; s: one to hold for the true ending, by its enemy
-  var ORDER = [['b', 0x21], ['i', 2], ['b', 0x36], ['b', 0x3C], ['i', 3], ['b', 0x45], ['i', 4], ['b', 0x6A], ['i', 6], ['i', 1], ['b', 0x6B], ['i', 7], ['b', 0x6C], ['i', 8], ['b', 0x6D], ['i', 9], ['i', 5], ['i', 10],
-               ['s', 'Flame Demon'], ['s', 'Succubus'], ['b', 0x6F], ['b', 0x6E], ['b', 0x70]], stepsC = null;
+  // b: a boss, by its row; i: a soul that stands in a room, by its flag; s: one to hold for the true ending, by its enemy. A soul behind a boss comes after it: its doors stay shut till it's beaten (tests/next_order.py)
+  var ORDER = [['b', 0x21], ['i', 2], ['b', 0x36], ['b', 0x3C], ['i', 3], ['b', 0x45], ['i', 4], ['b', 0x6A], ['i', 6], ['i', 1], ['b', 0x6B], ['i', 7], ['b', 0x6C], ['i', 9], ['b', 0x6D], ['i', 8], ['i', 5],
+               ['s', 'Flame Demon'], ['s', 'Succubus'], ['b', 0x6F], ['i', 10], ['b', 0x6E], ['b', 0x70]], stepsC = null;
   function steps() {
     if (stepsC) return stepsC;
     return (stepsC = ORDER.map(function (o, k) {
@@ -912,7 +912,7 @@
   window._linkTourGo = function (n) { if (n < 0) tourEnd(false); else { if (tourStep < 0) tourBegin(); tourGo(n); } draw(); };
   window._linkTourReset = function () { try { store.removeItem(TOUR_KEY); } catch (e) {} tourAsked = false; tourCalm = 0; };
 
-  window.__as = { setTab: function (t) { tab = t; draw(); }, drawer: function (on) { if (on != null) { setDrawer(!!on, true); draw(); } return { on: drawer, t: panelT, x: Math.round(W - panelW() * panelT), w: panelW() }; }, tick: tick, tab: function () { return tab; }, size: function () { return [W, H]; },
+  window.__as = { route: steps, setTab: function (t) { tab = t; draw(); }, drawer: function (on) { if (on != null) { setDrawer(!!on, true); draw(); } return { on: drawer, t: panelT, x: Math.round(W - panelW() * panelT), w: panelW() }; }, tick: tick, tab: function () { return tab; }, size: function () { return [W, H]; },
     layout: function () { return layout; }, buttons: function () { return buttons.map(function (b) { return { x: b.x, y: b.y, w: b.w, h: b.h, label: b.label }; }); },
     tap: function (x, y) { tapAt(x, y); }, opts: function () { return opts; }, at: function (n) { tickN = n; draw(); }, parts: function () { return tourBox; },
     listBox: function (k) { draw(); return lists.filter(function (l) { return l.key === k; }).map(function (l) { return { x: l.x, y: l.y, w: l.w, h: l.h }; })[0] || null; }, setWatch: function (k) { if (watch) watch.kills = k; }, pick: function (id) { pickedEnemy = id; draw(); }, drops: function () { draw(); return { key: hereKey(), ids: dropList(true).map(function (e) { return e.id; }), shown: dropList().map(function (e) { return e.id; }), card: cardId, top: at.drops || 0 }; }, marks: function () { return marksNow(); }, cell: function () { return cellNow(); }, next: function () { return nextStep(); }, ram: function () { return ram; }, progress: function () { return progress(); }, map: function () { return mapBox; }, lists: function () { return lists.map(function (l) { return [l.key, l.x, l.y, l.w, l.h]; }); }, at: function (n) { tickN = n; draw(); }, chances: function (id) { return chances(world.enemies[id]); }, steps: function () { return steps().map(function (s) { return [s.name, s.a, s.done()]; }); }, held: function (id) { return held(id); }, soul: function (k, i) { tab = 'souls'; kindAt = k; pickedSoul[k] = i; draw(); }, world: function () { return world; }, shown: function (x, y) { return shown(x, y); },

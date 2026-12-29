@@ -38,7 +38,7 @@ The castle map is the whole screen, in the DS Castlevanias' style (`mapart.js`):
 - **Map:** cells walked in are plum; cells only revealed (or on a map bought from Hammer) are dark, as the game draws them grey. The percentage is the game's own RATE. Small squares are items left (pink: used, blue: gear, green: money), gold diamonds are souls that stand in rooms, skulls are bosses. Tap for x2, drag to pan. Next is hidden until tapped. In the Chaotic Realm, which has no map in the game, the page keeps its own of the cells you have been in.
 - **Link panel:** the leather tab on the right edge (or the Link panel button, F6 until you bind a pad button; where the Link has its own screen the Link map button, R3 / F4, does it too) slides it in:
   - **Drops:** the last enemy beaten: picture from the ROM, HP, EXP, kills, and its soul and items, each with the chance at your current luck (owned souls come half as often; the Soul Eater Ring and Rare Ring count). Track counts kills until one drops, pinned over the game. Since 0.17 (Dec 25, the DS Duals' layout) the page lists only the area you're in: its name at the top, one large card (the enemy picked, else the one tracked, else the last one beaten, if it lives here), and a row for every other enemy with its picture and each drop's chance. A boss is listed once it's met: beaten, or in this room. One FILTER button: only enemies whose soul you still need. ALL and HERE are gone. A drop tracked from another area keeps a line with STOP.
-  - **Quest:** bosses and the souls that open the way, in the game's order, with the two extra souls the true ending needs (Giant Bat's is the third); items found by area.
+  - **Quest:** bosses and the souls that open the way, in the game's order, with the two extra souls the true ending needs (Giant Bat's is the third); items found by area. Since 0.21 the Giant Bat comes after Balore and the Black Panther after Graham, whose doors hold you in till they're beaten.
   - **Souls:** all 120, by kind: what each does, how many you have, who gives it, where and how often. (The ROM also names a "Cagnazzo" soul; no enemy or room gives it, so it isn't counted.)
   - **Status:** HP, MP, EXP to the next level, stats, gear, worn souls, progress.
 - **End card:** as the credits begin after play. Sign it; it's kept under Signed cards.
@@ -75,6 +75,7 @@ Needs mGBA @ 7a12d6d with the patch at `~/src/mgba-aos`. The signing key is `too
 
 | Test | Covers |
 |---|---|
+| `next_order.py` | the order of Next: no soul is shown before the boss whose room is the only way to it, by the ROM's doors and by walking at Balore's and Graham's. Which soul each way on asks for isn't checked |
 | `wide_rooms.py`, `wide_play.py` | the wide picture's middle 240 columns against mGBA's own in the rooms, menus, a new game, doors; off = unchanged. Counts frames after Soma has left a room too |
 | `wide_spots.py` | the same, counting only frames with Soma in play in the room, from several spots: 297 of 343 rooms; it lists the other 46 |
 | `looks_rooms.py` | the effects' layers in every room, 284 and 240 wide: the picture they carry is the wide picture to the bit, and the 3D view's layers laid over each other are that picture again |
