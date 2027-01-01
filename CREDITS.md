@@ -1,10 +1,16 @@
 # Aria of Sorrow Dual: credits
 
-**Emulator core: mGBA** by Vicki Pfau (endrift) and contributors, libretro port (https://github.com/libretro/mgba @ `7a12d6d`), Mozilla Public License 2.0. The app builds it from source with the changes in `native/mgba-dual.patch`. The licence text is in `LICENSE` and `app/assets/licenses/mGBA-MPL-2.0.txt`.
+Copyright (C) 2026 Nihilspire
+
+Aria of Sorrow Dual is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It comes with no warranty. The parts named below are other people's work, and each keeps its own licence. `LICENSE` is the app's own; the others are in `app/assets/licenses`.
+
+**Emulator core: mGBA** by Vicki Pfau (endrift) and contributors, libretro port (https://github.com/libretro/mgba @ `7a12d6d`), Mozilla Public License 2.0. The app builds it from source with the changes in `native/mgba-dual.patch`. The licence text is in `app/assets/licenses/mGBA-MPL-2.0.txt`.
 
 **RetroAchievements** (softcore only): **rcheevos** 12.3.0 by the RetroAchievements team (https://github.com/RetroAchievements/rcheevos), MIT, in `native/rcheevos`. The licence text is in `app/assets/licenses/rcheevos-MIT.txt`. Not affiliated with RetroAchievements.org.
 
-**SeedlessDS** by SapphireRhodonite (https://github.com/SapphireRhodonite/SeedlessDS), GNU General Public License, version 3 or later: `native/ra.c`, this project's side of RetroAchievements, goes back to its `ra_client.c`.
+**SeedlessDS** by SapphireRhodonite (https://github.com/SapphireRhodonite/SeedlessDS), GNU General Public License, version 3 or later: `native/ra.c`, this project's side of RetroAchievements, goes back to its `ra_client.c`. It is built into the app, so the whole app has the same licence (`LICENSE`).
+
+**OpenJDK's** `jni.h` and `jni_md.h` (`tools/include`), GPL version 2 with the Classpath exception: only used to build the app.
 
 **The New 3DS version** (`native/ctr`) is built with devkitARM and links libctru and citro3d (zlib licence, https://github.com/devkitPro), libcurl (curl licence), mbedTLS (Apache-2.0), libpng and zlib (their own licences). None of their source is in this repository. `native/ctr/cacert.inc` holds root certificates from Mozilla's list (MPL-2.0).
 

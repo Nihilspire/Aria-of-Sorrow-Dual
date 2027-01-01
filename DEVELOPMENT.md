@@ -105,5 +105,5 @@ Needs mGBA @ 7a12d6d with the patch at `~/src/mgba-aos`. The signing key is `too
 ## The New 3DS version (`native/ctr`, `tests/ctr`)
 A port in C for the New 3DS and New 2DS, on the same mGBA, `aoswide.c`, `aoswatch.c` and `ra.c`. [native/ctr/README.md](native/ctr/README.md) has how it's put together, what differs from Android, its build and its tests. `tests/all.sh` doesn't run those.
 
-## Credits
-mGBA (MPL-2.0), rcheevos (MIT). The enemy table's layout and other data formats were first read about in LagoLunatic's DSVEdit (MIT), many RAM addresses in RetroAchievements' code notes; all were then checked on this ROM. Castlevania belongs to Konami; this is a fan project.
+## Licence and credits
+GNU General Public License, version 3 or later (`LICENSE`): `native/ra.c` goes back to SeedlessDS's `ra_client.c`, which is under it. The parts keep their own licences: mGBA (MPL-2.0), rcheevos (MIT). The enemy table's layout and other data formats were first read about in LagoLunatic's DSVEdit (MIT), many RAM addresses in RetroAchievements' code notes; all were then checked on this ROM. Castlevania belongs to Konami; this is a fan project.

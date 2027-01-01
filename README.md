@@ -180,12 +180,14 @@ Found a problem? Message on discord or put a note on the github. If the app clos
 The game drawn wide on the top screen, the castle map and the Link panel on the bottom one, by touch. For the New 3DS and New 2DS only: the older ones are too slow for it. Most of the Android version is there. The 3D view isn't; the 3D slider gives the picture depth instead. No build is published here yet. What it has, its buttons, how it runs on a console and how to build it: [native/ctr/README.md](native/ctr/README.md).
 
 ## Source and licence
-This repository is the source of Aria of Sorrow Dual 0.26, and of its New 3DS version in `native/ctr`. `DEVELOPMENT.md` says how it works and how to build it. The app is built on mGBA, which is under the Mozilla Public License 2.0 (`LICENSE`). `CREDITS.md` lists every third-party part and its licence.
+Aria of Sorrow Dual is free software under the GNU General Public License, version 3 or later (`LICENSE`). This repository is the source of version 0.26, and of the New 3DS version in `native/ctr`. `DEVELOPMENT.md` says how it works and how to build it.
+
+It's built on mGBA, which stays under the Mozilla Public License 2.0. This project's changes to mGBA are in `native/mgba-dual.patch`. `CREDITS.md` lists every third-party part and its licence; the licence texts are in `app/assets/licenses`.
 
 ## Credits
 - **Emulation:** mGBA by Vicki Pfau (endrift) and contributors, libretro port (MPL-2.0, <https://github.com/libretro/mgba>), with this project's patch for No slowdown.
 - **Wide picture, Link screen, graphics options and map borders:** this project's own work, from the game's ROM and RAM.
 - **Data formats and addresses:** the enemy table's layout and other formats were first read about in LagoLunatic's DSVEdit (MIT, <https://github.com/LagoLunatic/DSVEdit>), many RAM addresses in RetroAchievements' code notes, then all checked against the game.
-- **RetroAchievements:** rcheevos by the RetroAchievements team (MIT, <https://github.com/RetroAchievements/rcheevos>); the achievement set and its pictures come from retroachievements.org. This app isn't affiliated with RetroAchievements.org.
+- **RetroAchievements:** rcheevos by the RetroAchievements team (MIT, <https://github.com/RetroAchievements/rcheevos>); joined to the app with code that began in SeedlessDS by SapphireRhodonite (GPL-3.0-or-later, <https://github.com/SapphireRhodonite/SeedlessDS>); the achievement set and its pictures come from retroachievements.org. This app isn't affiliated with RetroAchievements.org.
 
 *Castlevania* is a trademark of Konami. This project isn't affiliated with or endorsed by Konami or Nintendo.
