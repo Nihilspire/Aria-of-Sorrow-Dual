@@ -18,7 +18,7 @@ cp "$OUT/Aria of Sorrow Dual 3DS.cia" "$Z/cias/"
 cp native/ctr/README.md "$Z/3ds/aos-dual/README.md"
 cp app/assets/licenses/mGBA-MPL-2.0.txt native/mgba-dual.patch "$Z/3ds/aos-dual/"
 L=/opt/devkitpro/portlibs/3ds/licenses; W="$Z/3ds/aos-dual/licenses"; mkdir -p "$W"                 # what is linked in, each with its own words
-cp app/assets/licenses/GPL-3.0.txt app/assets/licenses/rcheevos-MIT.txt "$W/"; cp $L/3ds-curl/COPYING "$W/curl.txt"; for k in mbedtls libpng zlib; do cp $L/3ds-$k/LICENSE "$W/$k.txt"; done
+cp app/assets/licenses/{GPL-3.0,rcheevos-MIT,others,CREDITS}.txt "$W/"; cp $L/3ds-curl/COPYING "$W/curl.txt"; for k in mbedtls libpng zlib; do cp $L/3ds-$k/LICENSE "$W/$k.txt"; done
 cat > "$Z/3ds/aos-dual/PUT YOUR ROM HERE.txt" <<EOF
 Put your own Castlevania: Aria of Sorrow ROM in this folder, as any .gba name:
 USA, game code A2CE, CRC32 35536183.
