@@ -29,7 +29,7 @@ public final class Native {
     public static native String watch();
     public static native void target(int enemy, int item);
     /** The drop tracked (enemy, item, kills, held at the start, kills when one came or -1), then up to 4 bosses (id, hp, full); returns the bosses. */
-    public static native int over(int[] out17);
+    public static native int over(int[] out18);
     /** Kills, the tracked drop and pictures, kept between runs. Save: 0 written, 1 nothing new. */
     public static native int watchSave(String path);
     public static native int watchLoad(String path);

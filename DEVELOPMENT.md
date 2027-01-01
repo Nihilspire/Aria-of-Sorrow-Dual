@@ -12,7 +12,7 @@ One APK: *Castlevania: Aria of Sorrow* (USA) drawn wide on one screen, with the 
 ## Wide picture (`native/aoswide.c`)
 On by default; Settings > Picture. The picture is 284x160 (16:9) instead of 240x160. It isn't stretched: a second compositor draws every scanline from the live registers, palettes and sprites, and takes the 22 columns each side from the room's own block maps.
 
-- The view stays inside the room. A one-screen room stands between stone borders. The title, menus and story scenes stay 240 wide. The HUD keeps to the picture's corner, and the names of enemies and items to its bottom corners.
+- The view stays inside the room. A one-screen room stands between stone borders; where its last 16 columns, which a GBA never shows, are bare or one plain colour beside the wall, it counts as 240 wide (`blank_edge`, `plain_edge`; 0.25). The black frames between two rooms keep the wide picture's width (`was_wide` in `gbacore.c`, 0.25). The title, menus and story scenes stay 240 wide. The HUD keeps to the picture's corner, and the names of enemies and items to its bottom corners.
 - Off, the picture and memory are the same as without the feature.
 - Not checked: whether enemies appear or start moving inside the extra columns. The game's own distances for that are untouched.
 
@@ -33,7 +33,7 @@ Settings > Picture > Graphics. All of them, and Screen look, are off as it comes
 - If the device can't run the shaders, the app says so and draws as before. Frame blend has no effect while one is on.
 
 ## Link screen (`app/assets/link`)
-The castle map is the whole screen, in the DS Castlevanias' style (`mapart.js`): plum rooms, white walls, red saves, orange warps, on a dark cloth with the game's own castle-in-the-eclipse picture, read from the ROM. Its frame comes in five styles (Settings > Link panel > Map border).
+The castle map is the whole screen, in the DS Castlevanias' style (`mapart.js`): plum rooms, white walls, red saves, orange warps, on a dark cloth with the game's own castle-in-the-eclipse picture, read from the ROM. Its frame comes in four styles (0.24, Settings > Link panel > Map border: Chain, Scrolls, Bats, Pewter), thin openwork like the DS games' in motifs of the Duals' own, first drawn for Circle of the Moon Dual; here the chain's corners hold the four kinds of soul. When Next's room is off the edge or under a corner, an arrow points to it.
 
 - **Map:** cells walked in are plum; cells only revealed (or on a map bought from Hammer) are dark, as the game draws them grey. The percentage is the game's own RATE. Small squares are items left (pink: used, blue: gear, green: money), gold diamonds are souls that stand in rooms, skulls are bosses. Tap for x2, drag to pan. Next is hidden until tapped. In the Chaotic Realm, which has no map in the game, the page keeps its own of the cells you have been in.
 - **Link panel:** the leather tab on the right edge (or the Link panel button, F6 until you bind a pad button; where the Link has its own screen the Link map button, R3 / F4, does it too) slides it in:
@@ -83,16 +83,20 @@ Needs mGBA @ 7a12d6d with the patch at `~/src/mgba-aos`. The signing key is `too
 | `looks_draw.py test3` | the same for souls and hits, water and both 3D cameras: the HUD exact, menus flat and exact, each kind of event shows where it happened, everything off = the game's picture |
 | `looks_draw.py near` | 0.20: six rooms drawn with a phone's reading error (1/256 of a pixel either way, and twice that) must be the exact picture; 0.19 fails. `NUDGE=1` does it to any drawing |
 | `screen_look.py top, link, menu, even` | the screen look on the game's picture, the Link page and the menus: no GL error, as bright as without, scanlines and corners, taps on the curved glass, a lost context, no WebGL; both copies of the shader the same. `even` (`look_even.py`, the same file in every Dual with this shader): a made-up card at every size the app draws at, each patch as bright as without the look and each dark line like the next. 0.14's shader fails it |
-| `linktest.py tabs, facts, frames, sky, drawer, end, panel, tour` | the pages at five sizes; numbers, totals, every soul, bought maps and the Realm on real saves; the borders; the end card with real touches; the tour |
+| `linktest.py tabs, facts, frames, following, sky, drawer, end, panel, tour` | the pages at five sizes; numbers, totals, every soul, bought maps and the Realm on real saves; the borders; Next's mark for every target; the end card with real touches; the tour |
 | `menutest.py`, `keymap/` | menu layout at eleven sizes and its use; controller buttons, the Link map and Link panel keys |
 | `watch.py kills, odds, save` | kills against the EXP given in 117 rooms; 2,880 kills against the drop odds; the counts kept on disk |
 | `wide_save.py` | the save point's box, whole and in its place in the wide picture, at 15 saves. Fails on 0.7 |
+| `wide_plate.py` | the HUD at 284 against the game's own at 240 while a soul's name plate is up and while thrown bones push the HP number down the sprite list: number, bar and plate exact, each in its corner. Fails on 0.21 |
+| `boss_plate.py` | the app's boss bar stands clear of the game's own name plate (0.23): the plate measured for all 11 bosses' names, against the room `GameView.java` keeps for it at 240 and 284 |
 | `looks_bats.py` | with the effects on, a bat gives no light and leaves no glow, though the lining of its wings has a flame's colours; in the 10 bat rooms its sprites are marked and nothing else is. Fails on 0.11 |
 | `looks_dull.py` | the same for the seven enemies of 0.18, each met in a room; the Merman's fireballs still shine. Fails on 0.17 |
 | `looks_3d.py` | what 0.18 put right in the 3D view's layers, in seven rooms: lamps and the save statue hang on the wall, stone drawn in the wall's layer stands in front, no black tiles, nothing dark past the rows the game shows. And what 0.19 did, in seven more: crates and brackets whole, the rope, the hedge, the ship, the dome, the specks under the stairs. 0.18 fails those seven, 0.17 the others |
 | `looks_calm.py` | with the effects on, the stone of the 20 save rooms, which the game turns orange and teal every 3 frames, stands still; everything else and the palette in memory are the game's. Fails on 0.10 |
 | `looks_flicker.py` | by the Top Floor's flickering fire the picture with the effects changes from frame to frame no more than a quarter over the game's own. Fails without 0.10's easing |
 | `wide_green.py` | no placeholder tiles at the right-hand door of Chapel 1/6, where a slower layer's map goes on past what the game scrolls to. Fails on 0.8 |
+| `wide_flash.py` | every frame of the way through a door into every room: never 240 wide between two wide frames, or the stone border flashes. 0.24 fails it in all 342 |
+| `wide_strip.py` | the right edge of every one-screen room: no black strip between the wall and the border, and one width for as long as the room can be seen. 0.24 fails it in 22 |
 | `titlemusic.py java, native, page` | the menu music: when it records, stops, gives up and plays; the recording stopped by another thread and made again, the same to the byte; which screens ask for it |
 | `savetest.py` | a slot loaded, the game left or reset, HOME with the app closed after it, a rewind, at any moment round a save: `game.sav` is always the player's newest. Fails on 0.6 |
 | `apilevel.py` | no class, method or field newer than Android 6 (the manifest's minSdkVersion) is used without asking the version first. Fails on 0.15 (Export save) |

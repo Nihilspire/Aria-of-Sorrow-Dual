@@ -371,7 +371,7 @@ public class RaJniTest {
         check(until(() -> { try { return count("\"a\": \"900004\"", "\"answer\": \"dropped\"") >= 2; } catch (Exception e) { return false; } }, 30000, 10), "the award tried and dropped (" + count("\"a\": \"900004\"", "dropped") + "x)");
         sw("offline", false);
         check(until(() -> hasCard(HEAD, "BACK ONLINE"), 30000, 10), "card: BACK ONLINE");
-        check(count("\"a\": \"900004\"", "\"h\": \"0\"", "\"answer\": 200") == 1, "award 900004 through once");
+        check(count("\"a\": \"900004\"", "\"h\": \"0\"", "\"answer\": 200") == 1, "award 900004 through once (" + count("\"a\": \"900004\"", "\"answer\": 200") + "x)");
         String[] gi = ra.gameInfo();
         check(gi != null && gi[0].equals("MOCK SET (not RA's)") && gi[1].equals("3") && gi[2].equals("6"), "gameInfo: 3 of 6");
         as = ra.achievements();

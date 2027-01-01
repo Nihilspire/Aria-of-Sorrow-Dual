@@ -15,7 +15,11 @@ void aw_target(int enemy, int item);       /* track an item or a soul from an en
 void aw_target_set(int enemy, int item, int kills, int held, int got);   /* as kept from the last run */
 void aw_target_get(int out[5]);            /* enemy, item, kills, held at the start, kills when one came (or -1) */
 int  aw_held(int item);
+int  aw_plate(void);                       /* a soul's name plate is up, at the right of the HUD's rows (0.22) */
 int  aw_bosses(int *out, int max);         /* id, hp, full hp, for each boss being fought */
+void aw_last(int out[2]);                  /* the last enemy that fell and how many have, in this run: aw_json's "last" */
+void aw_kills(uint32_t out[AW_IDS]);
+size_t aw_image(uint8_t *out, size_t cap); /* what aw_save writes, for an app that writes it itself; clears aw_dirty */
 int  aw_dirty(void);
 int  aw_save(const char *path);            /* kills and the tracked drop; 0 = written */
 int  aw_load(const char *path);

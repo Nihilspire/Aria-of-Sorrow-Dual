@@ -143,6 +143,7 @@ int main(int argc, char **argv) {
         uint32_t s = d ? wide_stone(d - 1, x - px, y - py) : 0; fputc(s >> 16, o); fputc(s >> 8 & 255, o); fputc(s & 255, o); }
       fclose(o); }
     else if (!strcmp(cmd, "watch")) { static char j[8192]; aw_json(j, sizeof j); printf("watch %s\n", j); }
+    else if (!strcmp(cmd, "plate")) printf("plate %d\n", aw_plate());
     else if (!strcmp(cmd, "target")) aw_target(atoi(a), atoi(b));
     else if (!strcmp(cmd, "wsave")) printf("wsave %d\n", aw_save(a));
     else if (!strcmp(cmd, "wload")) printf("wload %d\n", aw_load(a));
@@ -154,6 +155,9 @@ int main(int argc, char **argv) {
           if ((y < 40 || y >= 136) && 1) { } if (p[y * w + c] != q[y * st + x]) { if (!bad) { x0 = x; y0 = y; } bad++; } } }
       printf("wcheck %s w %d s %d room %d main %d bad %d at %d,%d blk %d/%d ls %d %d %d\n", a, w, d[2], d[3], d[4], bad, x0, y0, d[0], d[1], d[5], d[6], d[7]); }
     else if (!strcmp(cmd, "oc")) gba_set_overclock(atoi(a));
+#ifdef FAST_CORE
+    else if (!strcmp(cmd, "core")) { extern int fast_core; fast_core = atoi(a); }   /* the 3DS's quick ways (ctr/armfast.c), off: mGBA's own */
+#endif
     else if (!strcmp(cmd, "lag")) printf("frame %ld lag %u\n", frames, gba_lag_frames());
     else if (!strcmp(cmd, "flush")) printf("flush %d\n", gba_save_flush());
     else if (!strcmp(cmd, "quit")) { gba_unload(); return 0; }   /* as Quit to title does */

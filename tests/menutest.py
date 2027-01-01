@@ -95,9 +95,9 @@ def ways():
         for _ in range(3): go(pg, '3D view (experimental)'); got += [x[2] for x in calls(pg) if x[0] == 'set' and x[1] == 'view3'] + [any(x['label'].startswith('Frame blend') for x in pg.evaluate('__menu.hits()'))]
         ck(got == ['tilt', False, 'low', False, 'off', True], f'3D view: {got}')
         for _ in range(3): pg.evaluate("pad('back')")
-        go(pg, 'Settings', 'Link panel'); got = []                                                    # the map's border: five, round and round
-        for _ in range(5): go(pg, 'Map border'); got.append(pg.evaluate("JSON.parse(localStorage.getItem('as.opts')).frame"))
-        ck(got == ['gold', 'stone', 'moon', 'thorns', 'silver'], f'Map border: {got}'); pg.evaluate("pad('back')"); pg.evaluate("pad('back')")
+        go(pg, 'Settings', 'Link panel'); got = []                                                    # the map's border: four, round and round
+        for _ in range(4): go(pg, 'Map border'); got.append(pg.evaluate("JSON.parse(localStorage.getItem('as.opts')).frame"))
+        ck(got == ['scroll', 'bat', 'pewter', 'chain'], f'Map border: {got}'); pg.evaluate("pad('back')"); pg.evaluate("pad('back')")
         go(pg, 'Signed cards'); pg.evaluate("pad('up')"); pg.evaluate("pad('ok')"); ck(pg.evaluate('_cards()')['armed'] and pg.evaluate('_cards()')['n'] == 2, 'Delete asks')
         pg.wait_for_timeout(700); pg.evaluate("pad('ok')"); left = pg.evaluate("JSON.parse(localStorage.getItem('as.hall')).map(function(c){return c.t})"); ck(left == [1], f'the newest card goes, the other stays: {left}'); pg.evaluate("pad('back')")
         ck(not pg.errors, f'ways: {pg.errors[:3]}'); pg.context.close()

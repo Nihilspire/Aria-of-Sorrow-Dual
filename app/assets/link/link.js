@@ -11,7 +11,7 @@
   var store = window.localStorage || { getItem: function () { return null; }, setItem: function () {} };
   function load(k, d) { try { var v = JSON.parse(store.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function save(k, v) { try { store.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  var OPTS = { reveal: false, marks: true, guide: true, zoom: 1, tabSize: 0, filter: 'here', frame: 'silver' }, opts = load('as.opts', {});
+  var OPTS = { reveal: false, marks: true, guide: true, zoom: 1, tabSize: 0, filter: 'here', frame: 'chain' }, opts = load('as.opts', {});
   if (!opts.v) { opts.v = 1; opts.filter = 'here'; save('as.opts', opts); }        // 0.4: DROPS begins on HERE. Until 0.3 any setting changed kept ALL with it, so once, for everyone
   if (opts.filter !== 'missing') opts.filter = 'here';        // DROPS is the area's alone, as the DS Duals': ALL is gone
   for (var ok0 in OPTS) if (opts[ok0] == null) opts[ok0] = OPTS[ok0];
@@ -277,11 +277,30 @@
   var nextShown = -1;
   /** A line over the cloth: a dark edge round the letters */
   function over(s, x, y, col) { [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]].forEach(function (d) { G.text(ctx, s, x + d[0], y + d[1], '#040810'); }); return G.text(ctx, s, x, y, col); }
+  var nextMark = null;
+  /** Where the map's next target lies off the map's edge or under a corner of the frame: a spot in the clear as near as can be, and the way from there to it (0.24). null: it can be seen */
+  function outOfSight(mx, my, box) {
+    var K = MA.CORNER, corner = function (x, y, m) { return (x < K + m || x > W - K - m) && (y < K + m || y > H - K - m); };
+    if (mx > box.x + 1 && mx < box.x + box.w - 1 && my > box.y + 1 && my < box.y + box.h - 1 && !corner(mx, my, -6)) return null;
+    var ax = Math.max(box.x + 8, Math.min(box.x + box.w - 9, mx)), ay = Math.max(box.y + 8, Math.min(box.y + box.h - 9, my)), tw = pullW(), th = Math.round(54 * layout.tabH / 14);
+    if (corner(ax, ay, 6)) {
+      var bx = ax < W / 2 ? K + 6 : W - K - 6, by = ay < H / 2 ? K + 6 : H - K - 6;
+      if (Math.hypot(bx - mx, ay - my) <= Math.hypot(ax - mx, by - my)) ax = bx; else ay = by;
+    }
+    if (ax > W - tw - 9 && Math.abs(ay - H / 2) < th / 2 + 8) ax = W - tw - 9;                       // beside the pull tab
+    return { x: Math.round(ax), y: Math.round(ay), a: Math.atan2(my - ay, mx - ax), far: true };
+  }
+  function arrow(p) {
+    var c = Math.cos(p.a), s = Math.sin(p.a);
+    [[8.2, -5.6, C.ink], [5.6, -4, C.yellow]].forEach(function (q) {
+      for (var y = -9; y <= 9; y++) for (var x = -9; x <= 9; x++) { var f = x * c + y * s, v = Math.abs(y * c - x * s); if (f <= q[0] && f >= q[1] && v <= (q[0] - f) * 0.58) fill(p.x + x, p.y + y, 1, 1, q[2]); }
+    });
+  }
   /** The whole screen, as the DS Castlevanias' map screens are: cloth, frame, map; what it says stands inside the frame between the corners */
   function drawMap() {
     var here = cellNow(), E = ext(), pc = mapDone().toFixed(1) + '%', I = MA.INSET, K = MA.CORNER, fh = layout.tabH;
     if (here && (here[1] >= G.REALM) !== inRealm()) here = null;
-    ctx.drawImage(MA.cloth(W, H), 0, 0);
+    ctx.drawImage(MA.cloth(W, H), 0, 0); ctx.drawImage(MA.shade(W, H, opts.frame), 0, 0);
     var top = I + 11, foot = I + fh + 1, box = { x: I, y: top, w: W - 2 * I, h: H - top - foot }, n = Math.max(3, Math.min(Math.floor((box.w - 1) / E.w), Math.floor((box.h - 1) / E.h), 24));
     if (opts.zoom === 2) n *= 2;
     var pic = mapStill(n), t = n >= 10 ? 2 : 1, mw = pic.width, mh = pic.height, ox = box.x + ((box.w - mw) >> 1), oy = box.y + ((box.h - mh) >> 1), pan = mw > box.w || mh > box.h;
@@ -303,7 +322,8 @@
     });
     // what's next, once it's tapped open
     var nx = opts.guide ? nextStep() : null, open = nx && nextShown === nx.f;
-    if (open && nx.x != null && (nx.y >= G.REALM) === inRealm() && (tickN >> 2) % 2) { ctx.strokeStyle = C.yellow; ctx.lineWidth = 1; ctx.strokeRect(X(nx.x) - 2.5, Y(nx.y) - 2.5, u + 4, u + 4); }
+    var onIt = open && nx.x != null && (nx.y >= G.REALM) === inRealm(), far = onIt ? outOfSight(X(nx.x) + u / 2, Y(nx.y) + u / 2, box) : null; nextMark = onIt ? far || { x: X(nx.x) + u / 2, y: Y(nx.y) + u / 2 } : null;
+    if (onIt && !far && (tickN >> 2) % 2) { ctx.strokeStyle = C.yellow; ctx.lineWidth = 1; ctx.strokeRect(X(nx.x) - 2.5, Y(nx.y) - 2.5, u + 4, u + 4); }
     if (here) {                                            // the DS's white burst
       var hx = X(here[0]), hy = Y(here[1]);
       if (blink) { fill(hx - 2, hy, u + 4, u, C.white); fill(hx, hy - 2, u, u + 4, C.white); fill(hx - 1, hy - 1, u + 2, u + 2, C.white); }
@@ -313,6 +333,7 @@
     mapBox = { x: box.x, y: box.y, w: box.w, h: box.h, pan: pan, n: n, map: [ox, oy, mw, mh] };
     mark('map', box.x, box.y, box.w, box.h);
     ctx.drawImage(MA.frame(W, H, opts.frame), 0, 0);
+    if (far && (tickN >> 2) % 2) arrow(far);
     var tx = K + 6, by = H - I - 1 - fh, bx = W - K - 5, fy = by + ((fh - 7) >> 1);
     over(G.fit(G.area(ram.area), W - 2 * K - 46), tx, I + 2, C.yellow); over(pc, W - K - 6 - G.width(pc), I + 2, C.white);
     mark('area', tx - 2, I, W - 2 * K - 8, 11);
@@ -912,7 +933,7 @@
   window._linkTourGo = function (n) { if (n < 0) tourEnd(false); else { if (tourStep < 0) tourBegin(); tourGo(n); } draw(); };
   window._linkTourReset = function () { try { store.removeItem(TOUR_KEY); } catch (e) {} tourAsked = false; tourCalm = 0; };
 
-  window.__as = { route: steps, setTab: function (t) { tab = t; draw(); }, drawer: function (on) { if (on != null) { setDrawer(!!on, true); draw(); } return { on: drawer, t: panelT, x: Math.round(W - panelW() * panelT), w: panelW() }; }, tick: tick, tab: function () { return tab; }, size: function () { return [W, H]; },
+  window.__as = { route: steps, nextMark: function () { return nextMark; }, setTab: function (t) { tab = t; draw(); }, drawer: function (on) { if (on != null) { setDrawer(!!on, true); draw(); } return { on: drawer, t: panelT, x: Math.round(W - panelW() * panelT), w: panelW() }; }, tick: tick, tab: function () { return tab; }, size: function () { return [W, H]; },
     layout: function () { return layout; }, buttons: function () { return buttons.map(function (b) { return { x: b.x, y: b.y, w: b.w, h: b.h, label: b.label }; }); },
     tap: function (x, y) { tapAt(x, y); }, opts: function () { return opts; }, at: function (n) { tickN = n; draw(); }, parts: function () { return tourBox; },
     listBox: function (k) { draw(); return lists.filter(function (l) { return l.key === k; }).map(function (l) { return { x: l.x, y: l.y, w: l.w, h: l.h }; })[0] || null; }, setWatch: function (k) { if (watch) watch.kills = k; }, pick: function (id) { pickedEnemy = id; draw(); }, drops: function () { draw(); return { key: hereKey(), ids: dropList(true).map(function (e) { return e.id; }), shown: dropList().map(function (e) { return e.id; }), card: cardId, top: at.drops || 0 }; }, marks: function () { return marksNow(); }, cell: function () { return cellNow(); }, next: function () { return nextStep(); }, ram: function () { return ram; }, progress: function () { return progress(); }, map: function () { return mapBox; }, lists: function () { return lists.map(function (l) { return [l.key, l.x, l.y, l.w, l.h]; }); }, at: function (n) { tickN = n; draw(); }, chances: function (id) { return chances(world.enemies[id]); }, steps: function () { return steps().map(function (s) { return [s.name, s.a, s.done()]; }); }, held: function (id) { return held(id); }, soul: function (k, i) { tab = 'souls'; kindAt = k; pickedSoul[k] = i; draw(); }, world: function () { return world; }, shown: function (x, y) { return shown(x, y); },

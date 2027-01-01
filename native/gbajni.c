@@ -142,9 +142,9 @@ EXPORT jstring J(watch)(JNIEnv *e, jclass c) {
 EXPORT void J(target)(JNIEnv *e, jclass c, jint enemy, jint item) { aw_lock(); aw_target(enemy, item); aw_unlock(); }
 /* out: enemy, item, kills, held at the start, kills when one came or -1, then up to 4 bosses as id, hp, full. Returns the bosses. */
 EXPORT jint J(over)(JNIEnv *e, jclass c, jintArray out) {
-  int o[17] = { 0 };
-  aw_lock(); aw_target_get(o); int n = aw_bosses(o + 5, 4); aw_unlock();
-  (*e)->SetIntArrayRegion(e, out, 0, 17, o);
+  int o[18] = { 0 };
+  aw_lock(); aw_target_get(o); int n = aw_bosses(o + 5, 4); o[17] = aw_plate(); aw_unlock();
+  (*e)->SetIntArrayRegion(e, out, 0, 18, o);
   return n;
 }
 EXPORT jint J(watchSave)(JNIEnv *e, jclass c, jstring path) {

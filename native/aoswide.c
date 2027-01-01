@@ -22,7 +22,7 @@ static inline uint32_t r32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] <<
 
 static int wide_w = 0;                  /* the width asked for; 0 = off */
 static uint16_t out[160 * WIDE_MAX];
-static int frame_ok, lines_ok, out_ok, hud_spread, name_l, name_r;
+static int frame_ok, lines_ok, out_ok, hud_spread, name_l, name_r, plate_r;
 static int dbg_mis, dbg_n, dbg_same;             /* block map against video memory, entries that differ / looked at */
 
 typedef struct {
@@ -154,6 +154,38 @@ static int cell_full(const WideSrc *g, const Lay *L, int n, int tx, int ty) {
   for (int i = 0; i < 32; i++) if (t[i]) return 1;
   return 0;
 }
+/* What is seen in this 8 x 8 cell of the room, its layers laid over each other as the game has them (the HUD's left out)? 0 nothing, -1 something drawn, else one plain
+ * colour: its number in the palette, not the colour, which a fade changes. A layer that isn't the room's own cells is read as video memory has it now. */
+static int cell_seen(const WideSrc *g, int tx, int ty) {
+  unsigned dc = r16(g->io);
+  for (int p = 0; p < 4; p++) for (int n = 1; n < 4; n++) { const Lay *L = &lay[n]; unsigned c = r16(g->io + 8 + n * 2), en;
+    if (!(dc >> (8 + n) & 1) || (int)(c & 3) != p) continue;
+    if ((dc & 7) == 1 && n >= 2) return -1;                                  /* a turning picture */
+    if (L->world) { if (tx >= L->bw * 4 || ty >= L->bh * 4) continue; en = entry(L, tx, ty); }
+    else {
+      int x = (L->x0 >> 3) + tx, y = (L->y0 >> 3) + ty - (lay[main_n].y0 >> 3), sc = (c >> 8 & 31) + (c >> 14 & 1 ? x >> 5 & 1 : 0) + (c >> 15 ? (y >> 5 & 1) << (c >> 14 & 1) : 0);
+      if (sc > 31) return -1;
+      en = r16(g->vram + sc * 0x800 + ((y & 31) * 32 + (x & 31)) * 2);
+    }
+    int big = c >> 7 & 1, sz = big ? 64 : 32, i = 1; uint32_t at = (c >> 2 & 3) * 0x4000 + (en & 1023) * sz; if (at + sz > 0x10000) return -1;
+    const uint8_t *t = g->vram + at;
+    if (!big && t[0] >> 4 != (t[0] & 15)) return -1;
+    while (i < sz && t[i] == t[0]) i++;
+    if (i < sz) return -1;
+    if (t[0]) return big ? t[0] : (int)(en >> 12) * 16 + (t[0] & 15);
+  }
+  return 0;
+}
+/* 0.25: is the hidden strip (columns 30 and 31) nothing but plain colour, beside a wall in column 29, in more than half the rows where either holds something? The tiles
+ * are there, solid black, so the test for bare ones passes them by, and a black strip stood between the wall and the border (tests/wide_strip.py). */
+static int plain_edge(const WideSrc *g, int from, int to) {
+  int plain = 0, drawn = 0;
+  for (int ty = from; ty < to; ty++) {
+    int a = cell_seen(g, 30, ty), b = cell_seen(g, 31, ty), w = cell_seen(g, 29, ty), strip = a < 0 || b < 0, wall = w && w != a;
+    drawn += strip || wall; plain += wall && !strip;
+  }
+  return plain >= 8 && plain * 2 > drawn;
+}
 /* In a one-screen room the game never shows the last 16 px (its camera stays at 0), and in a few rooms the wall was not
  * drawn there. True when a layer stops at column 29 in 8 rows or more (the opening shaft: 20), or nothing is drawn in
  * those two columns at all: the room then counts as 240 wide. Looked at again when the room changes. */
@@ -172,7 +204,7 @@ static int blank_edge(const WideSrc *g, const uint8_t *ew) {
     if (stops >= 8) ans = 1;
   }
   if ((r16(g->io) & 0x407) == 0x401) any = 1;                               /* a turning sky (mode 1's BG2) fills them (0.2: 11/35, 11/39) */
-  if (!any) ans = 1;
+  if (!any || plain_edge(g, 6, lay[main_n].bh * 4 - 6)) ans = 1;
   return ans;
 }
 
@@ -181,11 +213,11 @@ static int blank_edge(const WideSrc *g, const uint8_t *ew) {
  * else (a fade, a flash) it is the game's own again. These rooms only: elsewhere the same trick is torches and running water. The list: every room where all 23 do it
  * (RAM-MAP.md). The game's own palette isn't touched. */
 static const uint8_t SAVES[][2] = { {0, 14}, {0, 31}, {0, 36}, {1, 14}, {2, 12}, {3, 21}, {3, 22}, {4, 20}, {5, 11}, {5, 12}, {6, 15}, {6, 31}, {7, 39}, {7, 41}, {7, 48}, {8, 21}, {9, 22}, {11, 1}, {11, 18}, {11, 30} };
-static struct { uint16_t now, was, mid; uint8_t run, back; } calm[256]; static int calm_n, calm_at = -1;
+static struct { uint16_t now, was, mid; uint8_t run, back; } calm[256]; static int calm_n, calm_at = -1, calm_too;   /* calm_too, dull_too: for the 3DS's looks */
 static void calm_look(const WideSrc *g) {
   const uint8_t *ew = g->ewram; int at = EW(0x0200009E)[0] << 8 | EW(0x0200009F)[0], in = 0; calm_n = 0;
   for (unsigned i = 0; i < sizeof SAVES / sizeof *SAVES; i++) in |= at == (SAVES[i][0] << 8 | SAVES[i][1]);
-  if (!in || !look_on || g->check) { calm_at = -1; return; }
+  if (!in || (!look_on && !calm_too) || g->check) { calm_at = -1; return; }
   if (at != calm_at) { memset(calm, 0, sizeof calm); calm_at = at; for (int i = 0; i < 256; i++) calm[i].now = calm[i].was = g->pal[i]; }
   for (int i = 0; i < 256; i++) {
     unsigned v = g->pal[i];
@@ -281,6 +313,8 @@ static void setup(const WideSrc *g) {
   hud_spread = !g->check && !(dc & 0xE000);
   for (int ty = 0; ty < 5 && hud_spread; ty++) for (int tx = 14; tx < 30; tx++) if (r16(g->vram + 0xE000 + (ty * 32 + tx) * 2)) { hud_spread = 0; break; }
   if (!r16(g->vram + 0xE000)) hud_spread = 0;
+  /* a soul's plate beside it (0.22): the HUD stays where it is and the plate goes to the right corner. Before, both went by the room, 22 px in, until it was gone */
+  plate_r = 0; if (!g->check && !(dc & 0xE000)) { int l = wide_plate(g->vram + 0xE000); if (l) { hud_spread = 1; plate_r = 240 - l * 8; } }
   /* the names (0.4): an item's box from column 0, an enemy's up to column 29, both in rows 18-20 with nothing over them. They keep to the picture's
    * bottom corners, or they slide where the view stops at a room's end. The soul's box and talks fill the row: they stay by the room */
   name_l = name_r = 0;
@@ -387,7 +421,7 @@ static void draw_bg(const WideSrc *g, int n, int y, int e) {
   for (int c = lo_c; c < hi_c; c++) {
     int sx, past = 0;
     if (hud) {
-      sx = hud_spread && ((y0 + yy) & 255) < 40 ? c : c - e + main_s;          /* by the map's row, not the screen's: a save point's box scrolls the layer down, and its top lines came among the HUD's (0.8) */
+      sx = hud_spread && ((y0 + yy) & 255) < 40 ? !plate_r || c < 240 - plate_r ? c : c >= wide_w - plate_r ? c - 2 * e : -1 : c - e + main_s;          /* by the map's row, not the screen's: a save point's box scrolls the layer down, and its top lines came among the HUD's (0.8) */
       if ((name_l || name_r) && y0 + yy >= 18 * 8) sx = c < name_l ? c : c >= wide_w - name_r ? c - 2 * e : -1;
       if (sx < 0 || sx >= 240) { o[c] = 0; continue; }
     } else {
@@ -435,9 +469,9 @@ static void draw_affine(const WideSrc *g, int y, int e) {
 static const struct { uint32_t at; int spit; } DULL[] = {
   { 0x20BD50, 0 }, { 0x20A540, 0 }, { 0x20BF34, 0 }, { 0x20BF14, 0 },         /* the Bat, the Harpy, the Red Crow, the Blue Crow */
   { 0x20B7D4, 0 }, { 0x20B7B4, 0 }, { 0x20A760, 0 }, { 0x20A740, 0 }, { 0x20A48C, 1 } };       /* the Red Minotaur, the minotaurs' axe, the Flesh Golem, the Wooden Golem, the Merman */
-static unsigned dull_rows, spit_rows;
+static unsigned dull_rows, spit_rows; static int dull_too;
 static void dull_look(const WideSrc *g) {
-  dull_rows = spit_rows = 0; if (!mg) return;
+  dull_rows = spit_rows = 0; if (!mg && !dull_too) return;
   for (unsigned d = 0; d < sizeof DULL / sizeof *DULL; d++) for (int r = 0; r < 16; r++) {
     int i = 1; while (i < 16 && !((g->pal[256 + r * 16 + i] ^ r16(g->rom + DULL[d].at + i * 2)) & 0x7FFF)) i++;
     if (i == 16) { dull_rows |= 1u << r; if (DULL[d].spit) spit_rows |= 1u << r; }
@@ -465,6 +499,9 @@ static int on_wall(int ox, int oy, int w, int h, int row) {
   return 0;
 }
 static const uint8_t OBW[3][4] = {{8,16,32,64},{16,32,32,64},{8,8,16,32}}, OBH[3][4] = {{8,16,32,64},{8,8,16,32},{16,32,32,64}};
+/* The HP number: 8x8 sprites on the HUD, tiles 0x80 to 0x89. Mostly the first ones in the list, but what is thrown (a skeleton's bones) comes before them: they
+ * begin as late as the seventh sprite (0.22: with two bones in the air the last digit was the fifth sprite, and stood 22 px to the right, in the bar) */
+#define HP_DIGIT(i, a2) ((i) < 4 || ((a2) & 1023) - 0x80u < 10)
 static void draw_obj(const WideSrc *g, int y, int e) {
   const uint8_t *oam = g->oam, *vr = g->vram; unsigned dc = r16(g->io), mos = r16(g->io + 0x4C);
   memset(obl, 0, sizeof obl); memset(objw, 0, sizeof objw);
@@ -485,7 +522,7 @@ static void draw_obj(const WideSrc *g, int y, int e) {
     int pr = a2 >> 10 & 3, tile = a2 & 1023, c8 = a0 & 0x2000;
     int mh = a0 & 0x1000 ? (mos >> 8 & 15) + 1 : 1, mv = a0 & 0x1000 ? (mos >> 12 & 15) + 1 : 1;
     if (mv > 1) { ly = (y - y % mv) - oy; if (ly < 0) ly = 0; }
-    int hp = hud_spread && i < 4 && !pr && !aff && w == 8 && h == 8 && oy == 6 && ox < 40, pin = hp ? 0 : off;     /* the HP number, on the HUD (marked as such at a room's left end too, where off is 0: 3D lost it there, 0.7) */
+    int hp = hud_spread && HP_DIGIT(i, a2) && !pr && !aff && w == 8 && h == 8 && oy == 6 && ox < 40, pin = hp ? 0 : off;     /* the HP number, on the HUD (marked as such at a room's left end too, where off is 0: 3D lost it there, 0.7) */
     int pa = 256, pb = 0, pc = 0, pd = 256, dull = !c8 && (dull_rows >> (a2 >> 12) & 1) && !((spit_rows >> (a2 >> 12) & 1) && w == 16 && h == 8), hung = (nlamp || statue) && !aff && on_wall(ox, oy, w, h, a2 >> 12);
     if (aff) { const uint8_t *m = oam + (a1 >> 9 & 31) * 32; pa = (int16_t)r16(m + 6); pb = (int16_t)r16(m + 14); pc = (int16_t)r16(m + 22); pd = (int16_t)r16(m + 30); }
     for (int x = 0; x < bw; x++) {
@@ -890,3 +927,7 @@ int look_frame(LookInfo *o) {
   o->mean = look_n ? (int)(look_sum * 255 / ((long)look_n * (31 * 2 + 63 * 3 + 31))) : 0;
   return 1;
 }
+
+#ifdef WIDE_FAST                        /* the 3DS's quicker way to the same line */
+#include "ctr/widefast.inc"
+#endif

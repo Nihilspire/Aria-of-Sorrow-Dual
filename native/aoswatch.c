@@ -9,6 +9,7 @@
 #include <pthread.h>
 #include "gbacore.h"
 #include "aoswatch.h"
+#include "aoswide.h"
 
 #define POOL 0x020004E4u
 #define SLOT 0x84u
@@ -137,6 +138,10 @@ static void frame_(void) {
 }
 
 /* Death's HP is shared between himself and his scythe; Legion's shells carry the whole of it again */
+int aw_plate(void) {
+  uint8_t m[5 * 64]; if (gba_peek(0x02000010) != 4 || !(gba_peek(0x04000001) & 1)) return 0;
+  gba_read(0x0600E000, m, sizeof m); return wide_plate(m) != 0;
+}
 int aw_bosses(int *out, int max) {
   int n = 0;
   if (r8(STATE) != 4 && r8(STATE) != 8) return 0;
@@ -173,6 +178,13 @@ int aw_json(char *o, size_t cap) {
   return n;
 }
 
+void aw_last(int o[2]) { o[0] = last_id; o[1] = last_seq; }
+void aw_kills(uint32_t o[AW_IDS]) { memcpy(o, kills, sizeof kills); }
+size_t aw_image(uint8_t *o, size_t cap) {
+  size_t n = 4 + sizeof kills + sizeof tg; if (cap < n) return 0;
+  memcpy(o, "AWS1", 4); memcpy(o + 4, kills, sizeof kills); memcpy(o + 4 + sizeof kills, &tg, sizeof tg); dirty = 0;
+  return n;
+}
 int aw_dirty(void) { return dirty; }
 int aw_save(const char *path) {
   char tmp[600]; snprintf(tmp, sizeof tmp, "%s.tmp", path);

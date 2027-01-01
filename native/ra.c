@@ -43,6 +43,9 @@
 #ifdef ANDROID
 #include <android/log.h>
 #define RA_LOG(...) __android_log_print(ANDROID_LOG_INFO, "AosDualRA", __VA_ARGS__)
+#elif defined(__3DS__)
+void logp(const char *fmt, ...);
+#define RA_LOG(...) logp("ra: " __VA_ARGS__)
 #else
 #define RA_LOG(...) (fprintf(stderr, "ra: " __VA_ARGS__), fputc('\n', stderr))
 #endif
@@ -71,6 +74,10 @@ static size_t pend_n;
 static void pend_clear(void) { free(pend); pend = NULL; pend_n = 0; }
 
 /* ---- memory ---- */
+#ifdef __3DS__
+const uint8_t *gba_work_ram(int iwram);
+static const uint8_t *work[2];
+#endif
 
 /* One byte at RA's GBA address a; -1: no such address. The caller holds lk. rc_client checks every address when a set
  * loads, which can be before a frame (and on the network's thread): the memory is always there in the game, so outside
@@ -91,6 +98,13 @@ static int byte_at(uint32_t a)
 static uint32_t read_memory(uint32_t a, uint8_t *buf, uint32_t n, rc_client_t *c)
 {
     (void)c;
+#ifdef __3DS__   /* half of what a long set costs is these reads: straight from the core's memory (ctr/gbacore3ds.c) */
+    if (in_frame && a < RA_SAVE && a + n <= (a < RA_EWRAM ? RA_EWRAM : RA_SAVE)) {
+        const uint8_t *s = a < RA_EWRAM ? work[1] + a : work[0] + (a - RA_EWRAM);
+        for (uint32_t i = 0; i < n; i++) buf[i] = s[i];
+        return n;
+    }
+#endif
     uint32_t done = 0;
     for (; done < n; done++) {
         int v = byte_at(a + done);
@@ -601,6 +615,9 @@ void aos_ra_frame(void)
         size_t n;
         if (gba_save_ram(&n)) save_n = n < RA_SAVE_N ? n : RA_SAVE_N;
         else save_n = 0;
+#ifdef __3DS__
+        for (int i = 0; i < 2; i++) work[i] = gba_work_ram(i);
+#endif
         in_frame = 1;
         frames_seen++;
         rc_client_do_frame(cl);
@@ -609,6 +626,14 @@ void aos_ra_frame(void)
     pthread_mutex_unlock(&lk);
 }
 
+#ifdef __3DS__   /* the SD card's own thread writes, in turn with the states (ctr/ra3ds.c) */
+int ra_write_whole(const char *f, const uint8_t *b, size_t n);
+uint8_t *ra_read_whole(const char *f, long *n);
+int ra_remove(const char *f);
+#define write_whole ra_write_whole
+#define read_whole ra_read_whole
+#define remove ra_remove
+#else
 /* Writes n bytes to f through f.tmp, so a cut-off write never leaves half a file. */
 static int write_whole(const char *f, const uint8_t *buf, size_t n)
 {
@@ -639,6 +664,7 @@ static uint8_t *read_whole(const char *f, long *n)
     if (!buf) *n = 0;
     return buf;
 }
+#endif
 
 void aos_ra_state_saved(const char *state)
 {

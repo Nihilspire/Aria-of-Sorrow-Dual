@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
         if (android.os.Build.VERSION.SDK_INT >= 26) v.setDefaultFocusHighlightEnabled(false);
     }
 
-    static final String VERSION = "0.21";
+    static final String VERSION = "0.25";
     static final int PICK_ROM = 1, PICK_SAVE = 2, PUT_SAVE = 3;
 
     SharedPreferences prefs;
@@ -1623,7 +1623,7 @@ public class MainActivity extends Activity {
                     frame++;
                     int n = Native.audio(samples);
                     if (!fast && audioOn && audio != null) audio.write(samples, n, coreFps / effFps);
-                    if (frame % 6 == 0) readOver();
+                    if (frame % 2 == 0) readOver();      // every sixth until 0.21: a soul's plate comes up at once, and the tracked drop's line has to be out of its way
                     if (frame % 1800 == 0) Native.watchSave(watchFile().getAbsolutePath());
                     if (frame % 600 == 0) {
                         boolean failed = Native.saveFlush() < 0;
@@ -1653,11 +1653,11 @@ public class MainActivity extends Activity {
             if (l != null && lookOn()) l.frame();
         }
 
-        private int[] overBuf = new int[17];
+        private int[] overBuf = new int[18];
         private int overGot = -1;
         /** The bosses' HP and the tracked drop for the picture (GameView.drawOver). */
         private void readOver() {
-            int[] o = new int[17];
+            int[] o = new int[18];
             int n = Native.over(o);
             if (o[1] > 0 && o[4] >= 0 && overGot < 0 && overBuf[1] == o[1])
                 osd("Got one: " + gfx.item(o[1]) + ", after " + o[4] + (o[4] == 1 ? " kill" : " kills"));

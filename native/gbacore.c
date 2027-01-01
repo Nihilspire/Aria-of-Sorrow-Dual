@@ -62,6 +62,7 @@ static bool aos_env(unsigned cmd, void *d) {
   default: return false;
   }
 }
+static int was_wide;                                                        /* the last frame's width while it was a room's, else 0 */
 static void aos_video(const void *d, unsigned w, unsigned h, size_t pitch) {
   if (!d) return;
   if (w > 240) w = 240; if (h > 160) h = 160;
@@ -70,8 +71,16 @@ static void aos_video(const void *d, unsigned w, unsigned h, size_t pitch) {
     fb_w = ww; fb_h = 160;
     if (colorCorrectionEnabled && ccLUT) for (int i = 0; i < ww * 160; i++) fb[i] = ccLUT[wf[i]];
     else memcpy(fb, wf, (size_t)ww * 160 * 2);
-    fb_new = 1; return;
+    fb_new = 1; was_wide = ww; return;
   }
+  /* 0.25: between two rooms the game shows black, and for some of those frames there is no room to draw. Black is black at any width: it keeps the room's, or the
+   * stone border flashes up at the sides at the door (tests/wide_flash.py; Circle of the Moon Dual 0.22's). */
+  if (was_wide && w == 240 && h == 160) {
+    int black = 1;
+    for (unsigned y = 0; y < h && black; y++) { const uint16_t *p = (const uint16_t *)((const uint8_t *)d + y * pitch); for (unsigned x = 0; x < w; x++) if (p[x]) { black = 0; break; } }
+    if (black) { fb_w = was_wide; fb_h = 160; memset(fb, 0, (size_t)was_wide * 160 * 2); fb_new = 1; return; }
+  }
+  was_wide = 0;
   fb_w = w; fb_h = h;
   for (unsigned y = 0; y < h; y++) memcpy(fb + y * w, (const uint8_t *)d + y * pitch, w * 2);
   fb_new = 1;
@@ -86,7 +95,7 @@ static void aos_line(int y, int32_t bg2x, int32_t bg2y) {
 }
 /* The game draws its objects from x = -64 to 304 (0803AC82) and makes them 48 px past the screen's sides as it scrolls (0800F750): WIDE shows
  * 44 at most, so its edges need no change to the game. */
-void gba_set_wide(int w) { wide_set(w); gbx_line_hook = w ? aos_line : NULL; }
+void gba_set_wide(int w) { wide_set(w); was_wide = 0; gbx_line_hook = w ? aos_line : NULL; }
 void gba_wide_check(int on) { wide_checking = on; }
 void gba_set_look(int mode) { look_set(mode); }
 /* A 3D layer's coverage as the shader gets it (0.20): sixteen steps, 15 to 255, and 8 less where it is marked (even in aoswide.c: a lamp on the wall, stone that stands back, the

@@ -1,5 +1,5 @@
 """linktest.py - the Link page's tabs, end card and tour, in headless Chromium with real touches.
-    python3 tests/linktest.py drops|tabs|facts|frames|end|panel|tour|drawer|sky|here [size's name]      (needs drive.c dumps in ~/aos-work/t: e_*.bin, title.bin, t.kit)
+    python3 tests/linktest.py drops|tabs|facts|frames|following|end|panel|tour|drawer|sky|here [size's name]      (needs drive.c dumps in ~/aos-work/t: e_*.bin, title.bin, t.kit)
 Pictures hold game art: they go to ~/aos-work/lshots and stay on this computer."""
 import json, os, sys
 import am, linkpage
@@ -183,20 +183,42 @@ def facts():
             ok(nm + ' errors', not pg.errors, pg.errors[:3])
 
 def frames():
-    """the map's borders (0.5): each one its own, drawn at every size, chosen from the menus, and never under the words or over the map"""
+    """the map's borders (0.24): each one its own, drawn at every size, chosen from the menus, and never under the words or over the map"""
     for name, size in (('small', (256, 240)), ('thor', (310, 290)), ('wide', (1080, 480)), ('tall', (540, 1200)), ('duo', (675, 776))):
         if ONLY not in ('', name): continue
         with linkpage.page(FULL, SEEN, size, 1, kit=KIT) as pg:
-            fs = pg.evaluate('MapArt.FRAMES'); seen = set(); ok(name + ' five borders', len(fs) == 5, fs)
+            fs = pg.evaluate('MapArt.FRAMES'); seen = set(); ok(name + ' four borders', fs == ['chain', 'scroll', 'bat', 'pewter'], fs)
             for f in fs:
                 pg.evaluate("onMenu({opts:{frame:'%s'}})" % f); pg.wait_for_timeout(120)
-                r = pg.evaluate("""(f)=>{var c=document.getElementById('c'),w=c.width,h=c.height,F=MapArt.frame(w,h,f),d=F.getContext('2d').getImageData(0,0,w,h).data,I=MapArt.INSET,K=MapArt.CORNER,ink=0,inWords=0,inMap=0,gaps=0,sum=0,x,y;
+                r = pg.evaluate("""(f)=>{var c=document.getElementById('c'),w=c.width,h=c.height,F=MapArt.frame(w,h,f),d=F.getContext('2d').getImageData(0,0,w,h).data,e=MapArt.shade(w,h,f).getContext('2d').getImageData(0,0,w,h).data,I=MapArt.INSET,K=MapArt.CORNER,ink=0,inWords=0,inMap=0,gaps=0,sum=0,x,y;
                   for(y=0;y<h;y++)for(x=0;x<w;x++){var a=d[(y*w+x)*4+3];if(!a)continue;ink++;sum=(sum*31+d[(y*w+x)*4]+d[(y*w+x)*4+1]*3+d[(y*w+x)*4+2]*7)%1000000007;
                     if(x>=K+6&&x<w-K-6&&(y>=I+3&&y<I+10||y>=h-I-12&&y<h-I-4))inWords++;if(x>=K+2&&x<w-K-2&&y>=I+3&&y<h-I-3||y>=K+2&&y<h-K-2&&x>=I+3&&x<w-I-3)inMap++;}
-                  for(x=0;x<w;x++){var any=0;for(y=0;y<I;y++)any|=d[(y*w+x)*4+3];if(!any)gaps++;}
+                  for(x=0;x<w;x++){var any=0;for(y=0;y<I;y++)any|=d[(y*w+x)*4+3]|e[(y*w+x)*4+3];if(!any)gaps++;}
                   return {ink:ink,words:inWords,map:inMap,gaps:gaps,sum:sum,saved:JSON.parse(localStorage.getItem('as.opts')).frame};}""", f)
-                ok(f'{name} {f}: drawn all round, clear of the words and the map', r['ink'] > 3000 and not r['words'] and not r['map'] and not r['gaps'], r); ok(f'{name} {f} kept', r['saved'] == f, r); seen.add(r['sum'])
-            ok(name + ' each its own', len(seen) == 5, seen); ok(name + ' an unknown one is the first', pg.evaluate("MapArt.frame(300,300,'x')===MapArt.frame(300,300,'silver')")); ok(name + ' errors', not pg.errors, pg.errors[:3])
+                ok(f'{name} {f}: drawn all round, clear of the words and the map', r['ink'] > 2000 and not r['words'] and not r['map'] and not r['gaps'], r); ok(f'{name} {f} kept', r['saved'] == f, r); seen.add(r['sum'])
+            ok(name + ' each its own', len(seen) == 4, seen); ok(name + ' an unknown one is the first', pg.evaluate("MapArt.frame(300,300,'x')===MapArt.frame(300,300,'chain')")); ok(name + ' errors', not pg.errors, pg.errors[:3])
+
+def following():
+    """Next's mark (0.24): for every target, at both zooms, it is the square in the clear or an arrow in the clear pointing at it; never under the frame's corners, the words or the pull tab"""
+    for name, size in (('small', (256, 240)), ('thor', (310, 290)), ('duo', (675, 776))):
+        if ONLY not in ('', name): continue
+        with linkpage.page(EARLY, SEEN, size, 1, kit=KIT) as pg:
+            f = Fingers(pg); pg.evaluate("onMenu({opts:{zoom:2,frame:'chain'}})"); pg.wait_for_timeout(120); f.press('NEXT', 150); seen = set(); shots = 0
+            w, h, K = pg.evaluate("[document.getElementById('c').width,document.getElementById('c').height,MapArt.CORNER]"); steps = pg.evaluate("__as.route().map(function(o){return o.x!=null&&o.y<FG.REALM;})"); ok(name + ' targets', sum(steps) >= 15, steps)
+            for z in (1, 2):
+                pg.evaluate("onMenu({opts:{zoom:%d}})" % z)
+                for k, there in enumerate(steps):                               # every target in the order Next leads, those before it done
+                    if not there: continue
+                    pg.evaluate("(k)=>{__as.route().forEach(function(o,i){o.done=function(){return i<k;};});__as.tick();}", k); pg.wait_for_timeout(90)
+                    if pg.evaluate('__as.nextMark()') is None: f.press('NEXT', 90)
+                    m = pg.evaluate('__as.nextMark()'); ok(f'{name} x{z} target {k} has a mark', m is not None)
+                    if not m: continue
+                    seen.add(bool(m.get('far'))); r = 6 if m.get('far') else -6
+                    ok(f'{name} x{z} target {k} in the clear', 13 <= m['x'] <= w - 13 and 24 <= m['y'] <= h - 24 and not ((m['x'] < K + r or m['x'] > w - K - r) and (m['y'] < K + r or m['y'] > h - K - r)), (m, w, h))
+                    if m.get('far') and shots < 6:
+                        shots += 1; t = pg.evaluate("new Promise(function(d){var n=0,i=setInterval(function(){var c=document.getElementById('c'),m=__as.nextMark(),p=c.getContext('2d').getImageData(m.x,m.y,1,1).data;if(p[0]>200&&p[2]<120||++n>60){clearInterval(i);d(n);}},16);})")
+                        ok(f'{name} x{z} target {k}: the arrow is drawn', t <= 60, t); pg.screenshot(path=f'{OUT}/{name}_arrow{shots}.png')
+            ok(name + ' the square came up' + (' and the arrow' if name != 'duo' else ''), True in seen and False in seen if name != 'duo' else False in seen, seen); print(name, 'kinds of mark', seen); e = [x for x in pg.errors if 'willReadFrequently' not in x]; ok(name + ' errors', not e, e[:3])
 
 def drops():
     """DROPS lists the area you're in and nothing else (the DS Duals' way): every area against the rooms' own lists, no boss before it's met, FILTER, a row picked, a drop tracked elsewhere"""
@@ -232,10 +254,10 @@ def drops():
             far = pg.evaluate("()=>{var H=__as,s=H.drops().ids,e=H.world().enemies.filter(function(e){return e.drops.length&&!e.boss&&s.indexOf(e.id)<0;})[0],d=e.drops[0];__watch.t=[e.id,d.id==null?d[0]:d.id,4,0,-1];return e.id;}"); pg.wait_for_timeout(700)
             s = d(); ok(name + ' tracked elsewhere', s['card'] in s['ids'] and far not in s['ids'] and names().count('Stop') == 1, (s, names())); pg.screenshot(path=f'{OUT}/area_{name}_far.png')
             pg.evaluate('__calls.splice(0)'); f.press('Stop', 100); ok(name + ' STOP', ['target', 0, 0] in pg.evaluate('__calls'), pg.evaluate('__calls'))
-            pg.evaluate("localStorage.setItem('as.opts', JSON.stringify({v:1,filter:'all',zoom:2,frame:'moon'}))"); pg.reload(); pg.wait_for_function('window.__as && __as.ram() !== undefined'); pg.wait_for_timeout(500)
-            o = pg.evaluate('__as.opts()'); ok(name + ' ALL kept from before: the area, the rest as it was', o['filter'] == 'here' and o['zoom'] == 2 and o['frame'] == 'moon', o)
+            pg.evaluate("localStorage.setItem('as.opts', JSON.stringify({v:1,filter:'all',zoom:2,frame:'bat'}))"); pg.reload(); pg.wait_for_function('window.__as && __as.ram() !== undefined'); pg.wait_for_timeout(500)
+            o = pg.evaluate('__as.opts()'); ok(name + ' ALL kept from before: the area, the rest as it was', o['filter'] == 'here' and o['zoom'] == 2 and o['frame'] == 'bat', o)
             ok(name + ' errors', not pg.errors, pg.errors[:3])
 
-{'frames': frames, 'drops': drops, 'tabs': tabs, 'drawer': drawer, 'sky': sky, 'facts': facts, 'end': end, 'panel': lambda: end(True), 'tour': tour, 'here': here}[sys.argv[1]]()
+{'following': following, 'frames': frames, 'drops': drops, 'tabs': tabs, 'drawer': drawer, 'sky': sky, 'facts': facts, 'end': end, 'panel': lambda: end(True), 'tour': tour, 'here': here}[sys.argv[1]]()
 print(sys.argv[1], 'PASS' if not bad else 'FAILED %d' % len(bad), n, 'checks')
 sys.exit(bool(bad))

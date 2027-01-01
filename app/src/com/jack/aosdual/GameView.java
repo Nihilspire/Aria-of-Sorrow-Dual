@@ -230,6 +230,9 @@ final class GameView extends View {
         float spx = Math.max(1, Math.round(getHeight() / 180f));
         String t = osd;
         float tw = (gfx.width(t) + 8) * spx, x = (getWidth() - tw) / 2f, y = dst.top + 12 * spx;
+        int[] o = over;
+        float px = dst.height() / 160f, under = topLine(o) + (trackPin && o != null && o[1] > 0 ? 13 : 0);      // clear of the plate and the tracked drop's line
+        if (under > 3) y = Math.max(y, dst.top + under * px);
         fill.setColor(0xC0000000);
         c.drawRect(x, y, x + tw, y + 12 * spx, fill);
         gfx.text(c, t, x + 4 * spx, y + 2 * spx, spx, 0xFFF8E038);
@@ -292,13 +295,17 @@ final class GameView extends View {
     volatile int overBosses;
     boolean bossBars = true, trackPin = true;
     private String pinName = ""; private int pinItem = -1;
+    /** Where the app's lines at the top begin, in game pixels: under a soul's name plate while the game shows one (0.22: the tracked drop's line stood on it). */
+    static int topLine(int[] o) { return o != null && o.length > 17 && o[17] != 0 ? 28 : 3; }
+    /** The boss's bar, in game pixels: its length, the dark edge beside it, and what the game's own name plate takes in the right corner, "Creaking Skull" the widest (0.23: the bar was centred and lay over the plate's first letters; tests/boss_plate.py). */
+    private static final int BOSS_BAR = 120, BOSS_PAD = 2, BOSS_PLATE = 104;
     private void drawOver(Canvas c, float px) {
         int[] o = over;
         if (o == null || gfx == null || !gfx.ready() || px <= 0) return;
         if (trackPin && o[1] > 0) {
             if (pinItem != o[1]) { pinItem = o[1]; pinName = gfx.item(o[1]); }
             String s = pinName + (o[4] >= 0 ? ": got one" : ": " + o[2] + (o[2] == 1 ? " kill" : " kills"));
-            float w = (gfx.width(s) + 6) * px, x = dst.right - w - 3 * px, y = dst.top + 3 * px;
+            float w = (gfx.width(s) + 6) * px, x = dst.right - w - 3 * px, y = dst.top + topLine(o) * px;
             fill.setColor(0x90000000);
             c.drawRect(x, y, x + w, y + 11 * px, fill);
             gfx.text(c, s, x + 3 * px, y + 2 * px, px, o[4] >= 0 ? 0xFFFFD64A : 0xFFFFFFFF);
@@ -307,10 +314,10 @@ final class GameView extends View {
         for (int i = 0, n = overBosses; i < n; i++) {
             int hp = o[6 + i * 3], full = Math.max(1, o[7 + i * 3]);
             if (hp <= 0) continue;
-            float w = 120 * px, x = (dst.left + dst.right) / 2f - w / 2f, y = dst.bottom - (10 + i * 17) * px;
+            float w = BOSS_BAR * px, x = dst.right - (BOSS_PLATE + 1 + BOSS_PAD + BOSS_BAR) * px, y = dst.bottom - (10 + i * 17) * px;
             String name = gfx.bossName(o[5 + i * 3]), num = hp + "/" + full;
             fill.setColor(0x90000000);
-            c.drawRect(x - 2 * px, y - 10 * px, x + w + 2 * px, y + 6 * px, fill);
+            c.drawRect(x - BOSS_PAD * px, y - 10 * px, x + w + BOSS_PAD * px, y + 6 * px, fill);
             gfx.text(c, name, x, y - 8 * px, px, 0xFFFFFFFF);
             gfx.text(c, num, x + w - gfx.width(num) * px, y - 8 * px, px, 0xFFADB5DE);
             fill.setColor(0xFF29314A);
