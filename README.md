@@ -167,11 +167,8 @@ A line under the buttons says what the one under the cursor does.
 - An unlock made offline still shows, and is sent when the connection comes back.
 
 ## Known issues
-- **Checked on a computer only so far:** RetroAchievements (against a stand-in server, never the real one), the end card at a real ending, menu music, the Link panel button, the Drops page as it is in this version, import and export, Screen look as it is in this version, and what is new since 0.20: the map borders, the arrow to Next, where the boss's bar and the health bar stand, and the wide picture's edges at doors and in the save rooms.
-- **Speed with Screen look or an experimental graphics option on** hasn't been measured on a handheld. If play feels slow, or the picture looks wrong, turn them off in Settings > Picture > Graphics.
 - **Wide picture:** the game decides by its own screen when enemies appear or start to move, so one may pop in at the sides.
 - **Boss HP** was seen in six boss fights in the tests. The bars of the other bosses come from the same table but haven't been checked.
-- **Boss Rush and Julius mode** haven't been checked in play yet.
 - **The Chaotic Realm's map** holds only the rooms you visited while playing in this app.
 - **RetroAchievements:** unlocks made offline wait in memory; if the app is closed before the connection comes back, they aren't sent.
 
