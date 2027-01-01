@@ -1,45 +1,45 @@
-# Aria of Sorrow Dual 0.21
+# Aria of Sorrow Dual 0.25
 
 *Castlevania: Aria of Sorrow* (Game Boy Advance, USA) on two screens: the game drawn wide on the main screen, and the whole castle map on the other (the Link screen). A panel slides in over the map with every enemy's soul and items at your real chance, the bosses and the souls that open the way, all 120 souls, and your stats. Mainly for dual-screen handhelds, but it works on single-screen ones too, with the Link screen sliding in over the game.
 
 ## AI assisted?
 - Feel free to skip if you feel strongly about the topic. Initial RAM mapping and code was done with assistance of Claude's `Opus 5.5` and `Opus 5.6` models. Code is open source so feel free to human it up if you want to.
 
-An unofficial fan project for Android. You need your own copy of the game: nothing from the game comes with the app.
+An unofficial fan project for Android. You need your own copy of the game: nothing from the game comes with the app. The recordings on this page show the game in the app.
 
 ## Design Philosophy
 The goal of these projects is to take the most common complaints of a game and see if they can be mitigated through more information. Old reviews, internet forums, and videos are researched beforehand to see where extra information can help.
 
 ## What it does
-- **Wide picture:** more of each room at both sides, at 16:9 instead of the GBA's 3:2. It isn't stretched: the extra columns are drawn from the room itself.
+- **Wide picture:** more of each room at both sides, at 16:9 instead of the GBA's 3:2. It isn't stretched: the extra columns are drawn from the room itself. Rooms one screen wide get stone borders, and the title, menus and story scenes keep the GBA's shape.
 
-> **Picture 1 goes here:** the same room at the GBA's own shape and with Wide picture on.
+  ![The GBA's own picture opens out to the wide one](gifs/01-see-more-of-the-castle.gif)
 
-- **The whole castle on the second screen:** the map fills in as you explore and follows Soma, with the game's own percentage. Rooms you only know from a bought map are dark. Small squares are items you left behind, gold diamonds are souls that stand in rooms, skulls are bosses. Tap to zoom, drag to look around. **Next** names the next boss or key soul, and stays hidden until you tap it.
+- **The whole castle on the second screen:** the map fills in as you explore and follows Soma, with the game's own percentage. Rooms you only know from a bought map are dark. Small squares are items you left behind, gold diamonds are souls that stand in rooms, skulls are bosses. Tap to zoom, drag to look around. **Next** names the next boss or key soul, and stays hidden until you tap it. If its room is off the edge of the map, an arrow points the way.
 - **A map for the Chaotic Realm:** the game has none there, so the app keeps its own of where you have been.
 
-> **Picture 2 goes here:** the game on one screen and the castle map on the other, the map following Soma.
+  ![Soma goes through a door and down to the water, and the map follows](gifs/02-mini-map-that-follows.gif)
 
 - **The Link panel:** tap the tab at the map's right edge to slide in **Drops**, **Quest**, **Souls** and **Status**, and again to put it away.
 
-> **Picture 3 goes here:** the Link panel sliding in over the map and its four tabs.
+  ![The Link panel slides in over the map, then its four pages](gifs/03-drops-quests-souls-and-stats.gif)
 
 - **Track a soul or a drop:** the panel lists the enemies of the area you're in and what they leave. The last one you beat gets a large card with its picture, HP, EXP, and its soul and items with the chance at your current luck. Tap **Track** and the app counts your kills until you get one, shown over the game. The map lights the rooms where that enemy lives.
 
-> **Picture 4 goes here:** the Drops page: an enemy's card, Track, and the count over the game.
+  ![A tap on Track, and the app counts the kills until the Skeleton soul drops](gifs/04-soul-hunting-tracker.gif)
 
 - **Every soul explained:** all 120 by kind, what each does, how many you have, who gives it, where and how often.
 
-> **Picture 5 goes here:** the Souls page with one soul open.
+  ![The soul list, and what a soul does and who gives it](gifs/05-all-120-souls-explained.gif)
 
 - **Boss HP:** a bar over the game for the boss you're fighting.
 - **Screen look:** an LCD grid, or an old television with curved or flat glass, on both screens and the menus. Off at first.
 
-> **Picture 6 goes here:** LCD grid, CRT curved and CRT flat.
+  ![The screen looks, LCD and CRT, on both screens](gifs/06-lcd-or-crt-on-both-screens.gif)
 
-- **Five map borders:** Silver, Gold, Stone, Moon and Roses, all drawn for this app.
+- **Four map borders:** Chain, with a soul of each kind in its corners, Scrolls, Bats and Pewter, all drawn for this project.
 
-> **Picture 7 goes here:** the five map borders.
+  ![The four map borders, one after another](gifs/07-map-borders.gif)
 
 - **Save states:** four slots, each with a picture, plus a quick save and **Continue**.
 - **Rewind:** hold L3 and X to go back.
@@ -60,7 +60,7 @@ The goal of these projects is to take the most common complaints of a game and s
 - Nothing else. The first time, the app reads the title screen from your game file and records the title theme in the background. Your save isn't touched.
 
 ## Install
-1. Get `Aria.of.Sorrow.Dual.0.21.apk`. No version is published here yet: once one is, it will be under **Releases** on this page.
+1. Get `Aria.of.Sorrow.Dual.0.25.apk`. No version is published here yet: once one is, it will be under **Releases** on this page.
 2. Open it on the device. The first time, Android asks you to allow installs from the app you opened it with (your browser
    or file manager).
 3. Start **Aria of Sorrow Dual** and choose **Pick ROM**, then pick your game file. The app keeps its own copy, so the
@@ -132,7 +132,7 @@ Outside play, the Link screen shows the game's logo, dimmed.
 - **Picture > Graphics:** Screen look (Off; LCD grid, CRT curved, CRT flat), GBA LCD colors (Off), Frame blend (Off; hidden while an effect or Screen look is on). The other rows are unfinished experiments, all off: Light and mood, Layered depth, Souls and hits, Water and shine, and 3D view (experimental).
 - **Picture > Over the game:** Boss HP (On), Tracked drop (On), Show FPS (Off).
 - **Gameplay:** No slowdown (On), Rewind (On), Game sound (On), Menu music (Title theme), Skip launcher (Off). From the launcher also App tour, Import save, Export save and Capture title again; in a game, Reset game.
-- **Link panel:** Link panel (On), Tab size (Normal; Large, Larger), Map border (Silver; Gold, Stone, Moon, Roses), Guide (On: where to go next), Map marks (On), All rooms (Off: shows the whole map, unseen too), Map zoom (X1). In a game also Link tour.
+- **Link panel:** Link panel (On), Tab size (Normal; Large, Larger), Map border (Chain; Scrolls, Bats, Pewter), Guide (On: where to go next), Map marks (On), All rooms (Off: shows the whole map, unseen too), Map zoom (X1). In a game also Link tour.
 - **Touch pad:** Touch pad (Auto), Pad opacity (70%).
 - **Controller buttons:** see Controls.
 - **RetroAchievements** (Off): On or Off, Log in or Log out, and Achievements once the set is loaded.
@@ -164,7 +164,7 @@ A line under the buttons says what the one under the cursor does.
 - An unlock made offline still shows, and is sent when the connection comes back.
 
 ## Known issues
-- **Checked on a computer only so far:** RetroAchievements (against a stand-in server, never the real one), the end card at a real ending, menu music, the Link panel button, the Drops page as it is in this version, import and export, and Screen look as it is in this version.
+- **Checked on a computer only so far:** RetroAchievements (against a stand-in server, never the real one), the end card at a real ending, menu music, the Link panel button, the Drops page as it is in this version, import and export, Screen look as it is in this version, and what is new since 0.20: the map borders, the arrow to Next, where the boss's bar and the health bar stand, and the wide picture's edges at doors and in the save rooms.
 - **Speed with Screen look or an experimental graphics option on** hasn't been measured on a handheld. If play feels slow, or the picture looks wrong, turn them off in Settings > Picture > Graphics.
 - **Wide picture:** the game decides by its own screen when enemies appear or start to move, so one may pop in at the sides.
 - **Boss HP** was seen in six boss fights in the tests. The bars of the other bosses come from the same table but haven't been checked.
@@ -175,7 +175,7 @@ A line under the buttons says what the one under the cursor does.
 Found a problem? Message on discord or put a note on the github. If the app closed by itself, its next start shows why. The whole report is `last-crash.txt` in `Android/data/com.jack.aosdual/files`: please send that with it.
 
 ## Source and licence
-This repository is the source of Aria of Sorrow Dual 0.21. `DEVELOPMENT.md` says how it works and how to build it. The app is built on mGBA, which is under the Mozilla Public License 2.0 (`LICENSE`). `CREDITS.md` lists every third-party part and its licence.
+This repository is the source of Aria of Sorrow Dual 0.25. `DEVELOPMENT.md` says how it works and how to build it. The app is built on mGBA, which is under the Mozilla Public License 2.0 (`LICENSE`). `CREDITS.md` lists every third-party part and its licence.
 
 ## Credits
 - **Emulation:** mGBA by Vicki Pfau (endrift) and contributors, libretro port (MPL-2.0, <https://github.com/libretro/mgba>), with this project's patch for No slowdown.
