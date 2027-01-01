@@ -1,4 +1,4 @@
-# Aria of Sorrow Dual 0.25
+# Aria of Sorrow Dual 0.26
 
 *Castlevania: Aria of Sorrow* (Game Boy Advance, USA) on two screens: the game drawn wide on the main screen, and the whole castle map on the other (the Link screen). A panel slides in over the map with every enemy's soul and items at your real chance, the bosses and the souls that open the way, all 120 souls, and your stats. Mainly for dual-screen handhelds, but it works on single-screen ones too, with the Link screen sliding in over the game.
 
@@ -62,7 +62,7 @@ The goal of these projects is to take the most common complaints of a game and s
 - Nothing else. The first time, the app reads the title screen from your game file and records the title theme in the background. Your save isn't touched.
 
 ## Install
-1. Get `Aria.of.Sorrow.Dual.0.25.apk`. No version is published here yet: once one is, it will be under **Releases** on this page.
+1. Get `Aria.of.Sorrow.Dual.0.26.apk`. No version is published here yet: once one is, it will be under **Releases** on this page.
 2. Open it on the device. The first time, Android asks you to allow installs from the app you opened it with (your browser
    or file manager).
 3. Start **Aria of Sorrow Dual** and choose **Pick ROM**, then pick your game file. The app keeps its own copy, so the
@@ -176,8 +176,11 @@ A line under the buttons says what the one under the cursor does.
 
 Found a problem? Message on discord or put a note on the github. If the app closed by itself, its next start shows why. The whole report is `last-crash.txt` in `Android/data/com.jack.aosdual/files`: please send that with it.
 
+## New 3DS version (alpha)
+The game drawn wide on the top screen, the castle map and the Link panel on the bottom one, by touch. For the New 3DS and New 2DS only: the older ones are too slow for it. Most of the Android version is there. The 3D view isn't; the 3D slider gives the picture depth instead. No build is published here yet. What it has, its buttons, how it runs on a console and how to build it: [native/ctr/README.md](native/ctr/README.md).
+
 ## Source and licence
-This repository is the source of Aria of Sorrow Dual 0.25. `DEVELOPMENT.md` says how it works and how to build it. The app is built on mGBA, which is under the Mozilla Public License 2.0 (`LICENSE`). `CREDITS.md` lists every third-party part and its licence.
+This repository is the source of Aria of Sorrow Dual 0.26, and of its New 3DS version in `native/ctr`. `DEVELOPMENT.md` says how it works and how to build it. The app is built on mGBA, which is under the Mozilla Public License 2.0 (`LICENSE`). `CREDITS.md` lists every third-party part and its licence.
 
 ## Credits
 - **Emulation:** mGBA by Vicki Pfau (endrift) and contributors, libretro port (MPL-2.0, <https://github.com/libretro/mgba>), with this project's patch for No slowdown.

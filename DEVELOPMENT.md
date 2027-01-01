@@ -68,7 +68,7 @@ bash tools/setup_toolchain.sh      # once: sysroot, compiler-rt
 bash tools/build_apk.sh            # out/Aria of Sorrow Dual X.Y.apk
 python3 tools/make_source_zip.py   # the source zip, checked for keys
 ```
-Needs mGBA @ 7a12d6d with the patch at `~/src/mgba-aos`. The signing key is `tools/aosdual.keystore` with its `.pass`: never in git or a zip. After a change to the letters run `python3 tools/letters.py`.
+Needs mGBA @ 7a12d6d with the patch at `~/src/mgba-aos`. The signing key is `tools/aosdual.keystore` with its `.pass`: never in git or a zip. After a change to the letters run `python3 tools/letters.py`. `python3 tools/icon.py` draws the launcher icon (adaptive since 0.26: background, foreground, a one-colour layer, and a plain square for Android 7 and older).
 
 ## Tests (desktop; none of them runs Android)
 `bash tests/all.sh` runs everything, many at a time, in about two minutes. The ROM, states and pictures live in `~/aos-work`, outside this repo.
@@ -101,6 +101,9 @@ Needs mGBA @ 7a12d6d with the patch at `~/src/mgba-aos`. The signing key is `too
 | `savetest.py` | a slot loaded, the game left or reset, HOME with the app closed after it, a rewind, at any moment round a save: `game.sav` is always the player's newest. Fails on 0.6 |
 | `apilevel.py` | no class, method or field newer than Android 6 (the manifest's minSdkVersion) is used without asking the version first. Fails on 0.15 (Export save) |
 | `save/save.sh`, `rewind/rewind.sh`, `stability/run.py`, `ra/jvm/jvm.sh`, `panel/` | save import, rewind, threads and file faults, RetroAchievements against a mock server, panel sizes |
+
+## The New 3DS version (`native/ctr`, `tests/ctr`)
+A port in C for the New 3DS and New 2DS, on the same mGBA, `aoswide.c`, `aoswatch.c` and `ra.c`. [native/ctr/README.md](native/ctr/README.md) has how it's put together, what differs from Android, its build and its tests. `tests/all.sh` doesn't run those.
 
 ## Credits
 mGBA (MPL-2.0), rcheevos (MIT). The enemy table's layout and other data formats were first read about in LagoLunatic's DSVEdit (MIT), many RAM addresses in RetroAchievements' code notes; all were then checked on this ROM. Castlevania belongs to Konami; this is a fan project.

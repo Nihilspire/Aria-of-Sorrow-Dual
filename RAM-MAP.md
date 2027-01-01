@@ -74,6 +74,9 @@ L = LCK >> 4.
 
 Checked by 2,880 kills at six settings (`tests/watch.py odds`).
 
+## For the 3DS version (0.1-alpha)
+- **The sound mixer's inner loop** runs from work RAM at `03002B70`: 22 instructions the game copies there, which mix one voice into the sound buffer. Found on 2026-12-29 by counting which instructions the core spends its time on in play, then reading that code. The 3DS build does the loop's work itself (`native/ctr/armfast.c`), only while the 23 words from `03002B6C` add up to `F5F42181`, so other code there runs as it is. Checked by `tests/ctr/core_same.py`: memory, registers and picture are the same after every frame.
+
 ## For the effects (0.6)
 - **Water** is bit 8 of an open cell's solidity byte (each layer's `coll` table, 16 a block). Laid over the drawn water it matched exactly in 7/1, 7/5, 7/17, 7/31, 7/49, 0/16, 0/42 and 4/14. Room 8/8 has the bit where no water is seen, so the app also asks that the pixel is really blended.
 - **In rooms under water** the ground's own layer holds the water, see-through, and the stone is drawn in the layer behind it (7/17, 7/31, 7/49, 11/26). Found because the 3D view's layers didn't make the picture again there.

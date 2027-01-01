@@ -7,6 +7,8 @@ tools/*.keystore*
 # Build output
 out/
 *.apk
+*.3dsx
+*.cia
 *.idsig
 
 # Game data and anything derived from it
