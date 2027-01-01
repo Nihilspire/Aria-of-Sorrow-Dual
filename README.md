@@ -2,6 +2,8 @@
 
 *Castlevania: Aria of Sorrow* (Game Boy Advance, USA) on two screens: the game drawn wide on the main screen, and the whole castle map on the other (the Link screen). A panel slides in over the map with every enemy's soul and items at your real chance, the bosses and the souls that open the way, all 120 souls, and your stats. Mainly for dual-screen handhelds, but it works on single-screen ones too, with the Link screen sliding in over the game.
 
+![Aria of Sorrow Dual, for Castlevania: Aria of Sorrow on the Game Boy Advance. A mod by nihilspire](social-preview.png)
+
 ## AI assisted?
 - Feel free to skip if you feel strongly about the topic. Initial RAM mapping and code was done with assistance of Claude's `Opus 5.5` and `Opus 5.6` models. Code is open source so feel free to human it up if you want to.
 
